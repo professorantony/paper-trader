@@ -28,12 +28,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r robot/requirements.txt pandas
-      - name: Run Giant v1 on paper
+      - name: Run both robots on paper (v1 safe, v2 aggressive)
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           FORCE_RUN: ${{ github.event.inputs.force }}
-        run: python robot/live.py
+        run: |
+          ROBOT_MODE=v1 python robot/live.py
+          ROBOT_MODE=v2 python robot/live.py
       - name: Save wallet and trade log
         run: |
           git config user.name "paper-trader-bot"

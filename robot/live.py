@@ -21,12 +21,16 @@ import requests
 PAPER_URL = "https://paper-api.alpaca.markets"  # fake money only. Never change this.
 DATA_URL = "https://data.alpaca.markets"
 STOCKS = ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "TSLA", "META"]
-TREND_SYMBOL = "QQQ"
+TREND_SYMBOL = "QQQ"  # the signal: is QQQ above its 200-day average?
+MODE = os.environ.get("ROBOT_MODE", "v1")
+# v1 (safe): trend half holds QQQ, bounce half uses 4 slots.
+# v2 (aggressive): trend half holds TQQQ (3x QQQ), bounce half uses 2 bigger slots.
+TREND_TRADE = {"v1": "QQQ", "v2": "TQQQ"}[MODE]
+SLOTS = {"v1": 4, "v2": 2}[MODE]
 START_WALLET = 50.0
 STOP_BELOW = 25.0
-SLOTS = 4
-STATE = "state/wallet.json"
-LOG = "state/trades.csv"
+STATE = f"state/{MODE}_wallet.json"
+LOG = f"state/{MODE}_trades.csv"
 H = {"APCA-API-KEY-ID": os.environ.get("ALPACA_API_KEY", ""),
      "APCA-API-SECRET-KEY": os.environ.get("ALPACA_SECRET_KEY", "")}
 
@@ -123,13 +127,13 @@ def main():
         print("Robot is stopped (wallet fell below safety limit). No trades.")
         return
 
-    prices = {s: history(s) for s in STOCKS}
+    prices = {s: history(s) for s in set(STOCKS) | {TREND_TRADE}}
     last = {s: float(p.iloc[-1]) for s, p in prices.items()}
 
     # Wallet value right now
     bounce_val = sum(pos["qty"] * last[s] for s, pos in state["bounce"].items())
-    wallet = state["cash"] + state["trend_qty"] * last[TREND_SYMBOL] + bounce_val
-    print(f"Wallet before trading: ${wallet:.2f} (cash ${state['cash']:.2f})")
+    wallet = state["cash"] + state["trend_qty"] * last[TREND_TRADE] + bounce_val
+    print(f"[{MODE}] Wallet before trading: ${wallet:.2f} (cash ${state['cash']:.2f})")
     if wallet < STOP_BELOW:
         state["stopped"] = True
         save_state(state)
@@ -147,19 +151,19 @@ def main():
     # ---- Trend half: target = half the wallet in QQQ if above 200-day average ----
     qqq = prices[TREND_SYMBOL]
     trend_on = last[TREND_SYMBOL] > qqq.tail(200).mean()
-    trend_val = state["trend_qty"] * last[TREND_SYMBOL]
+    trend_val = state["trend_qty"] * last[TREND_TRADE]
     if not trend_on and state["trend_qty"] > 0:
-        q, px = order("sell", TREND_SYMBOL, qty=state["trend_qty"])
+        q, px = order("sell", TREND_TRADE, qty=state["trend_qty"])
         state["cash"] += q * px
         state["trend_qty"] = 0.0
-        log_trade("sell", TREND_SYMBOL, q, px, "trend", "fell below 200-day average")
+        log_trade("sell", TREND_TRADE, q, px, "trend", "fell below 200-day average")
     elif trend_on and state["trend_qty"] == 0:
         amount = min(wallet / 2, state["cash"])
         if amount >= 1:
-            q, px = order("buy", TREND_SYMBOL, notional=amount)
+            q, px = order("buy", TREND_TRADE, notional=amount)
             state["cash"] -= q * px
             state["trend_qty"] = q
-            log_trade("buy", TREND_SYMBOL, q, px, "trend", "above 200-day average")
+            log_trade("buy", TREND_TRADE, q, px, "trend", "above 200-day average")
     print(f"Trend: QQQ {'ABOVE' if trend_on else 'below'} 200-day average (holding ${trend_val:.2f})")
 
     # ---- Bounce-back entries: uptrend + RSI2 under 10, most oversold first ----
@@ -187,7 +191,7 @@ def main():
     state["last_run"] = today
     save_state(state)
     bounce_val = sum(pos["qty"] * last[s] for s, pos in state["bounce"].items())
-    wallet = state["cash"] + state["trend_qty"] * last[TREND_SYMBOL] + bounce_val
+    wallet = state["cash"] + state["trend_qty"] * last[TREND_TRADE] + bounce_val
     print(f"Wallet after trading: ${wallet:.2f} (cash ${state['cash']:.2f})")
 
 
