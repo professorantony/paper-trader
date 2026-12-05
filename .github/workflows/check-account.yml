@@ -19,5 +19,5 @@ jobs:
       - name: Connect to Alpaca paper and show balance
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY || secrets.ALPACA_SECRET || secrets.ALPACA_API_SECRET || secrets.ALPACA_API_SECRET_KEY || secrets.ALPACA_SECRETKEY || secrets.ALPACA_SECRET_KEY_ || secrets.SECRET || secrets.SECRET_KEY || secrets.ALPACA_SECRET_API_KEY || secrets.APCA_API_SECRET_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python robot/check_account.py
