@@ -1,0 +1,45 @@
+name: Daily paper robot
+
+# Runs every 10 minutes in the last hour+ before the US close (covers summer and winter time).
+# The robot itself only trades once per day, in the last ~35 minutes before the close.
+on:
+  schedule:
+    - cron: "30,40,50 19 * * 1-5"
+    - cron: "0,10,20,30,40 20 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Trade now even if it's not near the close (1 = yes)"
+        default: "0"
+
+permissions:
+  contents: write  # saves the wallet and trade log back into this project
+
+concurrency:
+  group: daily-robot
+  cancel-in-progress: false
+
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r robot/requirements.txt pandas
+      - name: Run both robots on paper (v1 safe, v2 aggressive)
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          FORCE_RUN: ${{ github.event.inputs.force }}
+        run: |
+          ROBOT_MODE=v1 python robot/live.py
+          ROBOT_MODE=v2 python robot/live.py
+      - name: Save wallet and trade log
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/ || true
+          git diff --cached --quiet || git commit -m "Robot: update wallet and trades"
+          git push
