@@ -1,0 +1,32 @@
+name: Fetch price history
+
+# Started by hand, and automatically every Saturday to keep prices fresh.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 6"
+
+permissions:
+  contents: write  # needed to save the price files back into this project
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r robot/requirements.txt
+      - name: Download prices
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python robot/fetch_data.py
+      - name: Save prices into the project
+        run: |
+          git config user.name "paper-trader-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Update price history"
+          git push
