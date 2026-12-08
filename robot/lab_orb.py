@@ -25,7 +25,7 @@ NY = ZoneInfo("America/New_York")
 STATE = "state/v3_wallet.json"
 LOG = "state/v3_trades.csv"
 START_WALLET, STOP_BELOW = 50.0, 25.0
-MAX_RUN_SECONDS = 5 * 3600 + 45 * 60  # GitHub stops jobs at 6 hours
+MAX_RUN_SECONDS = 5 * 3600 + 50 * 60  # GitHub stops jobs at 6 hours
 H = {"APCA-API-KEY-ID": os.environ.get("ALPACA_API_KEY", ""),
      "APCA-API-SECRET-KEY": os.environ.get("ALPACA_SECRET_KEY", "")}
 T0 = time.time()
@@ -94,8 +94,11 @@ def main():
         return print("Market closed today.")
     close_h, close_m = map(int, cal[0]["close"].split(":"))
 
-    if ny_now().hour < 9:
+    n = ny_now()
+    if (n.hour, n.minute) < (9, 30):
         return print("Too early (the later start slot will handle today).")
+    if (n.hour, n.minute) > (10, 15):
+        return print("Too late to enter a morning breakout today - skipping.")
     state["last_run"] = today
     json.dump(state, open(STATE, "w"), indent=2)
 

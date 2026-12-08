@@ -3,8 +3,8 @@ name: Lab robot (Tesla morning breakout)
 # Starts before the US open (two times to cover summer/winter clock), then watches all day.
 on:
   schedule:
-    - cron: "20 13 * * 1-5"
-    - cron: "20 14 * * 1-5"
+    - cron: "40 13 * * 1-5"  # 9:40 New York in summer
+    - cron: "40 14 * * 1-5"  # 9:40 New York in winter
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # newest wallet state, not the copy from when the run was queued
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
