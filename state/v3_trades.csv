@@ -1,3 +1,5 @@
 time_ny,side,symbol,qty,price,dollars,note
 2026-12-08T09:46:12-05:00,buy,TSLA,0.137981,362.296,49.99,breakout up; safety exit below 351.96
 2026-12-08T15:14:10-05:00,sell,TSLA,0.137981,364.284,50.26,end of day; result +$0.27
+2026-12-08T15:14:26-05:00,buy,TSLA,0.137154,364.48,49.99,duplicate run (bug fixed in PR 4)
+2026-12-08T15:55:14-05:00,sell,TSLA,0.137154,365.61,50.15,end of day; result +$0.16 (duplicate run)
