@@ -3,8 +3,10 @@ name: Lab robot (Tesla morning breakout)
 # Starts before the US open (two times to cover summer/winter clock), then watches all day.
 on:
   schedule:
-    - cron: "40 13 * * 1-5"  # 9:40 New York in summer
-    - cron: "40 14 * * 1-5"  # 9:40 New York in winter
+    # GitHub often starts scheduled jobs 40-100 min late, so start early and wait.
+    - cron: "30 11 * * 1-5"
+    - cron: "30 12 * * 1-5"
+    - cron: "30 13 * * 1-5"
   workflow_dispatch:
 
 permissions:

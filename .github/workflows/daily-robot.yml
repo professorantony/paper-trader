@@ -38,6 +38,7 @@ jobs:
         run: |
           ROBOT_MODE=v1 python robot/live.py
           ROBOT_MODE=v2 python robot/live.py
+          python robot/lab_orb.py close
       - name: Save wallet and trade log
         run: |
           git config user.name "paper-trader-bot"
