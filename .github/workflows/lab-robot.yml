@@ -32,7 +32,11 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: python robot/lab_orb.py
+        run: |
+          # v3 (Tesla) and v4 (2x Tesla) watch side by side
+          LAB_MODE=v3 python robot/lab_orb.py &
+          LAB_MODE=v4 python robot/lab_orb.py &
+          wait
       - name: Save wallet and trade log
         if: always()
         run: |
