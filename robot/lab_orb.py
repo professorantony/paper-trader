@@ -20,10 +20,11 @@ import requests
 
 PAPER_URL = "https://paper-api.alpaca.markets"  # fake money only. Never change this.
 DATA_URL = "https://data.alpaca.markets"
-SYM = "TSLA"
+LAB = os.environ.get("LAB_MODE", "v3")
+SYM = {"v3": "TSLA", "v4": "TSLL"}[LAB]  # v4 = same rule on TSLL (2x Tesla), more aggressive
 NY = ZoneInfo("America/New_York")
-STATE = "state/v3_wallet.json"
-LOG = "state/v3_trades.csv"
+STATE = f"state/{LAB}_wallet.json"
+LOG = f"state/{LAB}_trades.csv"
 START_WALLET, STOP_BELOW = 50.0, 25.0
 MAX_RUN_SECONDS = 5 * 3600 + 50 * 60  # GitHub stops jobs at 6 hours
 H = {"APCA-API-KEY-ID": os.environ.get("ALPACA_API_KEY", ""),
