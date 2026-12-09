@@ -95,8 +95,8 @@ def main():
     close_h, close_m = map(int, cal[0]["close"].split(":"))
 
     n = ny_now()
-    if (n.hour, n.minute) < (9, 30):
-        return print("Too early (the later start slot will handle today).")
+    if (n.hour, n.minute) < (7, 0):
+        return print("Too early (a later start slot will handle today).")
     if (n.hour, n.minute) > (10, 15):
         return print("Too late to enter a morning breakout today - skipping.")
     state["last_run"] = today
@@ -119,10 +119,14 @@ def main():
     json.dump(state, open(STATE, "w"), indent=2)
 
     exit_note = "end of day"
+    capped = False
     stop_h, stop_m = (close_h, close_m - 5) if close_m >= 5 else (close_h - 1, close_m + 55)
     while True:
         n = ny_now()
-        if (n.hour, n.minute) >= (stop_h, stop_m) or time.time() - T0 > MAX_RUN_SECONDS:
+        if (n.hour, n.minute) >= (stop_h, stop_m):
+            break
+        if time.time() - T0 > MAX_RUN_SECONDS:
+            capped = True
             break
         p = price()
         if p <= first["l"]:
@@ -130,6 +134,10 @@ def main():
             break
         time.sleep(30)
 
+    if capped:
+        state["open_qty"], state["open_entry"] = qty, entry
+        json.dump(state, open(STATE, "w"), indent=2)
+        return print("Watch time limit reached - position left open; the near-close robot will sell it.")
     q, px = order("sell", qty=qty)
     state["cash"] += q * px
     pnl = q * px - qty * entry
@@ -138,5 +146,24 @@ def main():
     print(f"Wallet now: ${state['cash']:.2f}")
 
 
+def close_open():
+    """Called by the near-close robot: sell any Lab position still open."""
+    if not os.path.exists(STATE):
+        return
+    state = json.load(open(STATE))
+    qty = state.pop("open_qty", 0)
+    if not qty:
+        return print("Lab: nothing open.")
+    entry = state.pop("open_entry")
+    q, px = order("sell", qty=qty)
+    state["cash"] += q * px
+    pnl = q * px - qty * entry
+    log("sell", q, px, f"end of day (near-close robot); result {'+' if pnl >= 0 else ''}${pnl:.2f}")
+    json.dump(state, open(STATE, "w"), indent=2)
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "close":
+        close_open()
+    else:
+        main()
