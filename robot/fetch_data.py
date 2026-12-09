@@ -14,6 +14,9 @@ import requests
 
 DATA_URL = "https://data.alpaca.markets"
 STOCKS = ["SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "TSLA", "META"]
+# Extra fast movers for the Lab (15-min data only): wild stocks + 3x funds (incl. "down" funds)
+LAB = ["AMD", "COIN", "MSTR", "PLTR", "SMCI", "MARA", "NFLX", "AVGO", "SHOP", "UBER",
+       "TQQQ", "SQQQ", "SOXL", "SOXS", "UPRO", "TNA", "TSLL"]
 CRYPTO = ["BTC/USD", "ETH/USD"]
 OUT = "data"
 
@@ -81,6 +84,9 @@ def main():
         bars, feed = stock_bars(sym, "15Min", two_years_ago)
         save(f"{sym}_15min.csv", bars)
         print(f"  (feed used: {feed})")
+    for sym in LAB:
+        bars, feed = stock_bars(sym, "15Min", two_years_ago)
+        save(f"{sym}_15min.csv", bars)
     for sym in CRYPTO:
         name = sym.replace("/", "")
         url = f"{DATA_URL}/v1beta3/crypto/us/bars"
