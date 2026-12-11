@@ -1,7 +1,12 @@
 {
-  "cash": 50.0,
+  "cash": 37.51000026349,
   "trend_qty": 0.0,
-  "bounce": {},
-  "last_run": "2026-12-10",
+  "bounce": {
+    "AAPL": {
+      "qty": 0.036759295,
+      "entry": 339.778
+    }
+  },
+  "last_run": "2026-12-11",
   "stopped": false
 }
