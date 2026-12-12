@@ -60,7 +60,7 @@ def log(side, qty, px, note):
 
 def order(side, qty=None, notional=None):
     body = {"symbol": SYM, "side": side, "type": "market", "time_in_force": "day"}
-    body.update({"notional": f"{notional:.2f}"} if notional else {"qty": f"{qty:.6f}"})
+    body.update({"notional": f"{notional:.2f}"} if notional else {"qty": f"{int(qty * 1e6) / 1e6:.6f}"})  # qty rounded DOWN
     o = api("POST", "/v2/orders", json=body)
     for _ in range(30):
         o = api("GET", f"/v2/orders/{o['id']}")
@@ -153,6 +153,15 @@ def close_open():
         return
     state = json.load(open(STATE))
     qty = state.pop("open_qty", 0)
+    if not qty and LAB == "v4":
+        # TSLL is only ever held by v4, so any TSLL position left over (e.g. a failed sell) is v4's.
+        try:
+            pos = api("GET", f"/v2/positions/{SYM}")
+        except RuntimeError:
+            pos = None
+        if pos and float(pos["qty"]) > 0:
+            qty, state["open_entry"] = float(pos["qty"]), float(pos["avg_entry_price"])
+            print(f"Lab v4: found leftover {qty} {SYM} - selling it.")
     if not qty:
         return print("Lab: nothing open.")
     entry = state.pop("open_entry")
