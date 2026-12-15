@@ -1,2 +1,3 @@
 time_ny,side,symbol,qty,price,dollars,note
 2026-12-10T09:46:16-05:00,buy,TSLL,6.001202,8.33,49.99,breakout up; safety exit below 7.92
+2026-12-15T15:42:07-05:00,sell,TSLL,6.001201,8.71,52.27,end of day (near-close robot); result +$2.28
