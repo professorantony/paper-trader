@@ -90,7 +90,7 @@ def order(side, sym, qty=None, notional=None):
     if notional is not None:
         body["notional"] = f"{notional:.2f}"
     else:
-        body["qty"] = f"{qty:.6f}"
+        body["qty"] = f"{int(qty * 1e6) / 1e6:.6f}"  # round DOWN so we never sell more than we hold
     o = api("POST", "/v2/orders", json=body)
     for _ in range(30):
         o = api("GET", f"/v2/orders/{o['id']}")
