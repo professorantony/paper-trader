@@ -12,3 +12,4 @@ time_ny,side,symbol,qty,price,dollars,note
 2026-12-15T09:46:02-05:00,buy,TSLA,0.12826,377.202,48.38,breakout up; safety exit below 369.68
 2026-12-15T10:34:53-05:00,sell,TSLA,0.12826,369.446,47.39,safety exit: price 369.53 fell below 369.68; result $-0.99
 2026-12-17T09:46:05-05:00,buy,TSLA,0.126409,374.816,47.38,breakout up; safety exit below 371.52
+2026-12-17T14:57:57-05:00,sell,TSLA,0.126408,374.416,47.33,end of day (near-close robot); result $-0.05
