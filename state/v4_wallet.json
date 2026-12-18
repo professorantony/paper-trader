@@ -1,5 +1,7 @@
 {
-  "cash": 52.05044944838386,
-  "last_run": "2026-12-17",
-  "stopped": false
+  "cash": 0.010449456113860833,
+  "last_run": "2026-12-18",
+  "stopped": false,
+  "open_qty": 5.415192507,
+  "open_entry": 9.61
 }
