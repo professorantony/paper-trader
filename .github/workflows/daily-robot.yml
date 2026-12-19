@@ -42,6 +42,7 @@ jobs:
           ROBOT_MODE=v2 python robot/live.py || rc=1
           LAB_MODE=v3 python robot/lab_orb.py close || rc=1
           LAB_MODE=v4 python robot/lab_orb.py close || rc=1
+          python robot/momentum.py || rc=1
           exit $rc
       - name: Save wallet and trade log
         if: always()  # save what did happen, even if a robot errored
