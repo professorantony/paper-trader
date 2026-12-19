@@ -159,7 +159,7 @@ def close_open():
             pos = api("GET", f"/v2/positions/{SYM}")
         except RuntimeError:
             pos = None
-        if pos and float(pos["qty"]) > 0:
+        if pos and float(pos["qty"]) >= 0.000001:  # ignore tiny leftover "dust" from rounding down
             qty, state["open_entry"] = float(pos["qty"]), float(pos["avg_entry_price"])
             print(f"Lab v4: found leftover {qty} {SYM} - selling it.")
     if not qty:

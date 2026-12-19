@@ -35,15 +35,20 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           FORCE_RUN: ${{ github.event.inputs.force }}
+        # Each robot runs on its own: one robot's error must not stop the others.
         run: |
-          ROBOT_MODE=v1 python robot/live.py
-          ROBOT_MODE=v2 python robot/live.py
-          LAB_MODE=v3 python robot/lab_orb.py close
-          LAB_MODE=v4 python robot/lab_orb.py close
+          rc=0
+          ROBOT_MODE=v1 python robot/live.py || rc=1
+          ROBOT_MODE=v2 python robot/live.py || rc=1
+          LAB_MODE=v3 python robot/lab_orb.py close || rc=1
+          LAB_MODE=v4 python robot/lab_orb.py close || rc=1
+          exit $rc
       - name: Save wallet and trade log
+        if: always()  # save what did happen, even if a robot errored
         run: |
           git config user.name "paper-trader-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state/ || true
           git diff --cached --quiet || git commit -m "Robot: update wallet and trades"
+          git pull --rebase -q || true
           git push
